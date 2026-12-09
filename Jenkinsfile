@@ -6,9 +6,9 @@ pipeline {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "abh-app"
 
-        DOCKER = "C:\\Users\\HP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
-
         PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
+
+        DOCKER = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -26,23 +26,27 @@ pipeline {
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('3. Check Docker') {
             steps {
                 bat '"%DOCKER%" --version'
+                bat '"%DOCKER%" info'
+            }
+        }
 
+        stage('4. Build & Tag Docker Image') {
+            steps {
                 bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('5. Push Image to Registry') {
             steps {
                 bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
-
                 bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest'
             }
         }
 
-        stage('5. Verify Docker Images') {
+        stage('6. Verify Docker Images') {
             steps {
                 bat '"%DOCKER%" images'
             }
@@ -57,7 +61,7 @@ pipeline {
         }
 
         failure {
-            echo "Pipeline failed. Please check the Jenkins console output."
+            echo "Pipeline failed. Check Jenkins console output."
         }
     }
 }
